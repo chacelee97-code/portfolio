@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>李子慧-矩阵操盘爆款集</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   =========================================== */
+html, body { width:100%; height:100%; margin:0; overflow:hidden; background: var(--stage-bg, #000); }
+.deck-viewport { position:fixed; inset:0; overflow:hidden; background: var(--stage-bg, #000); }
+.deck-stage { position:absolute; left:0; top:0; width:1920px; height:1080px; overflow:hidden; transform-origin:0 0; background: var(--slide-bg, #fff); }
+.slide { position:absolute; inset:0; width:1920px; height:1080px; overflow:hidden; display:block; visibility:hidden; opacity:0; pointer-events:none; background: var(--slide-bg, #fff); }
+.slide.active, .slide.visible { visibility:visible; opacity:1; pointer-events:auto; z-index:1; }
+img, video, canvas, svg { max-width:100%; max-height:100%; }
+.deck-controls { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:1000; }
+@media print {
+  html, body { width:1920px; height:auto; overflow:visible; background:#fff; }
+  .deck-viewport { position:static; overflow:visible; background:#fff; }
+  .deck-stage { position:static; width:auto; height:auto; transform:none !important; background:none; }
+  .slide { position:relative; display:block !important; visibility:visible !important; opacity:1 !important; pointer-events:auto !important; width:1920px; height:1080px; break-after:page; page-break-after:always; }
+  .slide:last-child { break-after:auto; page-break-after:auto; }
+  .deck-controls { display:none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:0.01ms !important; transition-duration:0.2s !important; }
+}
+
+/* ===========================================
+   THEME: TRAFFIC WAR ROOM（流量作战室）
+   =========================================== */
+:root {
+  --stage-bg: #05070A;
+  --slide-bg: #0A0E13;
+  --cyan: #25F4EE;
+  --red: #FE2C55;
+  --text: #EDF2F4;
+  --dim: rgba(237,242,244,.45);
+  --line: rgba(237,242,244,.13);
+  --panel: rgba(255,255,255,.028);
+}
+.slide {
+  background:
+    radial-gradient(900px 500px at 88% 8%, rgba(37,244,238,.09), transparent 60%),
+    radial-gradient(800px 520px at 6% 96%, rgba(254,44,85,.07), transparent 60%),
+    var(--slide-bg);
+  font-family: 'JetBrains Mono','Noto Sans SC',monospace;
+  color: var(--text);
+}
+.grid-bg {
+  position:absolute; inset:0; pointer-events:none;
+  background-image:
+    linear-gradient(rgba(237,242,244,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(237,242,244,.045) 1px, transparent 1px);
+  background-size: 80px 80px;
+}
+
+/* === TOP BAR === */
+.topbar {
+  position:absolute; top:0; left:0; right:0; height:76px;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 64px; box-sizing:border-box;
+  border-bottom:1px solid var(--line);
+  font-size:18px; letter-spacing:.12em; color:var(--dim);
+}
+.topbar b { color:var(--cyan); font-weight:700; }
+.live { display:flex; align-items:center; gap:12px; }
+.dot { width:12px; height:12px; border-radius:50%; background:var(--red); animation: blink 1.4s infinite; }
+
+/* === HEADER ZONE（IP 概览） === */
+.head { position:absolute; left:64px; right:64px; top:104px; display:flex; align-items:flex-end; justify-content:space-between; }
+.head .case-tag { font-size:19px; letter-spacing:.26em; color:var(--cyan); margin-bottom:14px; }
+.head h2 { margin:0; font-family:'Anton','Noto Sans SC',sans-serif; font-weight:900; font-size:56px; line-height:1.1; letter-spacing:.01em; }
+.head h2 .hl { color:var(--red); }
+.chips { display:flex; gap:14px; }
+.chip {
+  border:1px solid var(--line); background:var(--panel);
+  padding:16px 22px; max-width:420px;
+}
+.chip .k { font-size:15px; letter-spacing:.18em; color:var(--dim); margin-bottom:8px; }
+.chip .v { font-family:'Noto Sans SC',sans-serif; font-size:19px; line-height:1.5; font-weight:500; }
+.chip .v b { color:var(--cyan); font-weight:700; }
+.chip .v .money { color:var(--red); font-weight:700; }
+
+/* === 爆款双栏 === */
+.cases { position:absolute; left:64px; right:64px; top:286px; bottom:84px; display:flex; gap:36px; }
+.case-col {
+  flex:1; border:1px solid var(--line); background:var(--panel);
+  padding:28px 32px; box-sizing:border-box;
+  display:flex; flex-direction:column;
+  animation: riseIn .8s cubic-bezier(.2,.8,.2,1) both;
+}
+.case-col:nth-child(2) { animation-delay:.18s; }
+.case-head { display:flex; align-items:center; gap:18px; margin-bottom:18px; }
+.case-no {
+  font-family:'Anton',sans-serif; font-size:44px; line-height:1; color:var(--slide-bg);
+  background:var(--cyan); padding:6px 14px 4px;
+}
+.case-col:nth-child(2) .case-no { background:var(--red); }
+.case-acc { font-size:19px; color:var(--dim); letter-spacing:.06em; }
+.case-acc b { color:var(--text); font-family:'Noto Sans SC',sans-serif; font-weight:700; }
+
+.topic {
+  font-family:'Noto Sans SC',sans-serif; font-weight:700; font-size:25px; line-height:1.5;
+  margin-bottom:14px;
+}
+.analysis {
+  font-family:'Noto Sans SC',sans-serif; font-size:19px; line-height:1.65; color:var(--dim);
+  margin-bottom:20px;
+}
+.analysis b { color:var(--text); font-weight:500; }
+
+/* === 数据条 === */
+.data-row { display:flex; gap:12px; margin-bottom:22px; }
+.data-cell { flex:1; border-top:2px solid var(--cyan); padding-top:10px; }
+.case-col:nth-child(2) .data-cell { border-top-color:var(--red); }
+.data-cell .n { font-family:'Anton','Noto Sans SC',sans-serif; font-size:37px; line-height:1; }
+.data-cell .l { font-family:'Noto Sans SC',sans-serif; margin-top:7px; font-size:15.5px; color:var(--dim); line-height:1.4; }
+
+/* === 媒体区（手机框） === */
+.media-row { position:absolute; left:64px; right:64px; bottom:64px; display:flex; gap:36px; align-items:flex-end; }
+.m-group { flex:1; display:flex; gap:20px; justify-content:center; align-items:flex-end; }
+.phone {
+  background:#000; border:2px solid rgba(237,242,244,.2); border-radius:26px;
+  overflow:hidden; position:relative; flex:none;
+  box-shadow: 0 0 0 6px rgba(10,14,19,.9), 0 24px 48px rgba(0,0,0,.5);
+}
+.phone video, .phone img { display:block; width:100%; height:100%; object-fit:contain; background:#000; }
+.phone .tag {
+  position:absolute; left:12px; top:12px; z-index:2;
+  font-size:13px; letter-spacing:.14em; color:var(--cyan);
+  background:rgba(5,7,10,.78); border:1px solid rgba(37,244,238,.35);
+  padding:5px 10px; border-radius:6px;
+}
+.phone .tag.r { color:var(--red); border-color:rgba(254,44,85,.4); }
+.m-h { height:416px; }           /* 媒体统一高度 */
+.m-video { aspect-ratio: 576/1024; }
+.m-shot  { aspect-ratio: 600/1302; }
+
+/* === TICKER === */
+.ticker {
+  position:absolute; left:0; right:0; bottom:0; height:56px;
+  border-top:1px solid var(--line);
+  display:flex; align-items:center; overflow:hidden;
+  background:rgba(255,255,255,.02);
+}
+.ticker-inner { display:flex; white-space:nowrap; animation: scroll 30s linear infinite; font-size:17px; letter-spacing:.08em; color:var(--dim); }
+.ticker-inner span { padding:0 30px; }
+.ticker-inner .c { color:var(--cyan); } .ticker-inner .r { color:var(--red); }
+
+/* === 控制条（舞台外） === */
+.deck-controls { display:flex; align-items:center; gap:14px; font-family:'JetBrains Mono',monospace; }
+.deck-controls button {
+  width:44px; height:44px; border-radius:50%; border:1px solid rgba(255,255,255,.25);
+  background:rgba(10,14,19,.8); color:#EDF2F4; font-size:18px; cursor:pointer;
+}
+.deck-controls button:hover { border-color:var(--cyan); color:var(--cyan); }
+.deck-controls .pg { color:rgba(255,255,255,.6); font-size:14px; letter-spacing:.1em; min-width:64px; text-align:center; }
+.edit-hint { position:fixed; top:14px; left:14px; z-index:1000; font:12px 'JetBrains Mono',monospace; color:rgba(255,255,255,.35); }
+body.editing .edit-hint { color:var(--cyan); }
+[contenteditable="true"] { outline:1px dashed var(--cyan); outline-offset:3px; cursor:text; }
+
+@keyframes scroll { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+@keyframes blink { 0%,100% { opacity:1; } 50% { opacity:.25; } }
+@keyframes riseIn { from { opacity:0; transform:translateY(36px); } to { opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<div class="deck-viewport">
+<div class="deck-stage">
+
+<!-- ============ SLIDE 1 · 案例一：黑哥说家具 ============ -->
+<section class="slide active">
+  <div class="grid-bg"></div>
+
+  <!-- 顶部状态条 -->
+  <div class="topbar">
+    <div><b>TRAFFIC OPS</b>&nbsp;&nbsp;·&nbsp;&nbsp;李子慧-矩阵操盘爆款集</div>
+    <div class="live"><span class="dot"></span>CASE 01 / 02</div>
+  </div>
+
+  <!-- IP 概览 -->
+  <div class="head">
+    <div>
+      <div class="case-tag">案例一 · 佛山家具买手</div>
+      <h2 data-edit>IP <span class="hl">@黑哥说家具</span></h2>
+    </div>
+    <div class="chips">
+      <div class="chip"><div class="k">行业</div><div class="v" data-edit>佛山家具买手</div></div>
+      <div class="chip"><div class="k">产品</div><div class="v" data-edit>高端家具代购，对接佛山优质家具源头工厂，以<b>全渠道最优源头价</b>下单成交</div></div>
+      <div class="chip"><div class="k">客单价</div><div class="v" data-edit><span class="money">¥1,000 / 5,000</span> 意向金<br>后端平均客单价 <span class="money">¥50,000+</span></div></div>
+    </div>
+  </div>
+
+  <!-- 两个爆款（文字栏） -->
+  <div class="cases">
+    <div class="case-col">
+      <div class="case-head"><span class="case-no">01</span><span class="case-acc">矩阵账号 <b>@黑哥教你挑家具</b></span></div>
+      <div class="topic" data-edit>《我敢打赌，我是全网第一个敢公布佛山家具底价的人》</div>
+      <div class="analysis" data-edit><b>爆款简析：</b>内部旧爆款复刻 —— 爆款开头 1:1 复用 + 产品切片替换</div>
+      <div class="data-row">
+        <div class="data-cell"><div class="n">30万+</div><div class="l">单条播放</div></div>
+        <div class="data-cell"><div class="n">400+</div><div class="l">单日客资</div></div>
+      </div>
+    </div>
+    <div class="case-col">
+      <div class="case-head"><span class="case-no">02</span><span class="case-acc">矩阵账号 <b>@黑哥教你挑家具</b></span></div>
+      <div class="topic" data-edit>服务模式输出 · 垂直人设讲解</div>
+      <div class="analysis" data-edit><b>爆款简析：</b>低播放高转化 —— 垂直讲解人设模式，后拼接旧爆款</div>
+      <div class="data-row">
+        <div class="data-cell"><div class="n">5,000+</div><div class="l">单条播放</div></div>
+        <div class="data-cell"><div class="n">50+</div><div class="l">单条客资</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 媒体区 -->
+  <div class="media-row">
+    <div class="m-group">
+      <div class="phone m-h m-video"><span class="tag">▶ 爆款视频</span><video src="assets/案例1-黑哥-视频1.mp4" controls preload="metadata" playsinline muted></video></div>
+      <div class="phone m-h m-shot"><span class="tag">播放页</span><img src="assets/案例1-黑哥-截图1.png" alt="爆款1播放页截图"></div>
+    </div>
+    <div class="m-group">
+      <div class="phone m-h m-video"><span class="tag r">▶ 爆款视频</span><video src="assets/案例2-黑哥-视频1.mp4" controls preload="metadata" playsinline muted></video></div>
+      <div class="phone m-h m-shot"><span class="tag r">播放页</span><img src="assets/案例2-黑哥-截图1.png" alt="爆款2播放页截图"></div>
+    </div>
+  </div>
+
+  <!-- 底部战报条 -->
+  <div class="ticker"><div class="ticker-inner">
+    <span>@黑哥说家具</span><span class="c">单日客资 400+</span><span>◆</span><span>《全网第一个敢公布佛山家具底价的人》</span><span class="c">30万+ 播放</span><span>◆</span><span>爆款开头 1:1 复刻 · 产品切片替换</span><span>◆</span><span>低播放高转化</span><span class="r">5000 播放撬动 50+ 客资</span><span>◆</span>
+    <span>@黑哥说家具</span><span class="c">单日客资 400+</span><span>◆</span><span>《全网第一个敢公布佛山家具底价的人》</span><span class="c">30万+ 播放</span><span>◆</span><span>爆款开头 1:1 复刻 · 产品切片替换</span><span>◆</span><span>低播放高转化</span><span class="r">5000 播放撬动 50+ 客资</span><span>◆</span>
+  </div></div>
+</section>
+
+<!-- ============ SLIDE 2 · 案例二：诸葛实体营销军师 ============ -->
+<section class="slide">
+  <div class="grid-bg"></div>
+
+  <!-- 顶部状态条 -->
+  <div class="topbar">
+    <div><b>TRAFFIC OPS</b>&nbsp;&nbsp;·&nbsp;&nbsp;李子慧-矩阵操盘爆款集</div>
+    <div class="live"><span class="dot"></span>CASE 02 / 02</div>
+  </div>
+
+  <!-- IP 概览 -->
+  <div class="head">
+    <div>
+      <div class="case-tag">案例二 · 知识付费</div>
+      <h2 data-edit>IP <span class="hl">@诸葛实体营销军师</span></h2>
+    </div>
+    <div class="chips">
+      <div class="chip"><div class="k">行业</div><div class="v" data-edit>知识付费 · 实体营销培训</div></div>
+      <div class="chip"><div class="k">产品</div><div class="v" data-edit>实体培训课程，帮助实体商家实现<b>线上精准获客</b></div></div>
+      <div class="chip"><div class="k">客单价</div><div class="v" data-edit><span class="money">¥2,980</span> 前端课程<br>后端转化 <span class="money">¥29,800</span></div></div>
+    </div>
+  </div>
+
+  <!-- 两个爆款（文字栏） -->
+  <div class="cases">
+    <div class="case-col">
+      <div class="case-head"><span class="case-no">01</span><span class="case-acc">矩阵账号 <b>@诸葛实体运作新思维</b></span></div>
+      <div class="topic" data-edit>剧情类泛流量《面馆生意好的秘诀是制造惊喜感》</div>
+      <div class="analysis" data-edit><b>爆款简析：</b>剧情内容撬动泛流量，账号授权后排列组合分发</div>
+      <div class="data-row">
+        <div class="data-cell"><div class="n">40.3万</div><div class="l">单条播放</div></div>
+        <div class="data-cell"><div class="n">37.74%</div><div class="l">完播率 · 超 90.1% 同类</div></div>
+        <div class="data-cell"><div class="n">100.8s</div><div class="l">平均播放时长</div></div>
+      </div>
+    </div>
+    <div class="case-col">
+      <div class="case-head"><span class="case-no">02</span><span class="case-acc">矩阵账号 <b>@诸葛获客说</b></span></div>
+      <div class="topic" data-edit>剧情类泛流量 · 街头人性挑战</div>
+      <div class="analysis" data-edit><b>爆款简析：</b>同一打法复制出千万级爆款，授权账号矩阵排列组合分发</div>
+      <div class="data-row">
+        <div class="data-cell"><div class="n">1260万+</div><div class="l">单条播放</div></div>
+        <div class="data-cell"><div class="n">99.97%</div><div class="l">播放量超过同类视频比例</div></div>
+        <div class="data-cell"><div class="n">16.7万</div><div class="l">单条互动量</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 媒体区 -->
+  <div class="media-row">
+    <div class="m-group">
+      <div class="phone m-h m-video"><span class="tag">▶ 爆款视频</span><video src="assets/案例1-诸葛-视频1.mp4" controls preload="metadata" playsinline muted></video></div>
+      <div class="phone m-h m-shot"><span class="tag">播放页</span><img src="assets/案例1-诸葛-截图1.png" alt="爆款1播放页截图"></div>
+      <div class="phone m-h m-shot"><span class="tag">后台数据</span><img src="assets/案例2-诸葛-截图2.png" alt="爆款1数据分析截图"></div>
+    </div>
+    <div class="m-group">
+      <div class="phone m-h m-video"><span class="tag r">▶ 爆款视频</span><video src="assets/案例2-诸葛-视频1.mp4" controls preload="metadata" playsinline muted></video></div>
+      <div class="phone m-h m-shot"><span class="tag r">播放页</span><img src="assets/案例2-诸葛-截图1.png" alt="爆款2播放页截图"></div>
+      <div class="phone m-h m-shot"><span class="tag r">后台数据</span><img src="assets/案例2-诸葛-截图2(1).png" alt="爆款2数据分析截图"></div>
+    </div>
+  </div>
+
+  <!-- 底部战报条 -->
+  <div class="ticker"><div class="ticker-inner">
+    <span>@诸葛实体营销军师</span><span class="r">单条 1260万+ 播放</span><span>◆</span><span>超过 99.97% 同类视频</span><span>◆</span><span>@诸葛实体运作新思维</span><span class="c">40.3万 播放 · 完播率 37.74%</span><span>◆</span><span>剧情类泛流量 · 账号授权 · 排列组合分发</span><span>◆</span>
+    <span>@诸葛实体营销军师</span><span class="r">单条 1260万+ 播放</span><span>◆</span><span>超过 99.97% 同类视频</span><span>◆</span><span>@诸葛实体运作新思维</span><span class="c">40.3万 播放 · 完播率 37.74%</span><span>◆</span><span>剧情类泛流量 · 账号授权 · 排列组合分发</span><span>◆</span>
+  </div></div>
+</section>
+
+</div>
+</div>
+
+<!-- 控制条 -->
+<div class="edit-hint">按 E 编辑文字 · Ctrl+S 保存</div>
+<div class="deck-controls">
+  <button id="prev" aria-label="上一页">←</button>
+  <span class="pg" id="pg">01 / 02</span>
+  <button id="next" aria-label="下一页">→</button>
+</div>
+
+<script>
+/* === 舞台缩放：固定 1920×1080，整体等比缩放 === */
+function fit(){var s=document.querySelector('.deck-stage');var k=Math.min(innerWidth/1920,innerHeight/1080);s.style.transform='translate('+((innerWidth-1920*k)/2)+'px,'+((innerHeight-1080*k)/2)+'px) scale('+k+')';}
+addEventListener('resize',fit);fit();
+
+/* === 翻页 === */
+var slides=[].slice.call(document.querySelectorAll('.slide')), idx=0;
+function show(i){
+  idx=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach(function(s,j){
+    s.classList.toggle('active', j===idx);
+    if(j!==idx){ s.querySelectorAll('video').forEach(function(v){ v.pause(); }); }
+  });
+  document.getElementById('pg').textContent=('0'+(idx+1)).slice(-2)+' / '+('0'+slides.length).slice(-2);
+}
+document.getElementById('prev').onclick=function(){show(idx-1);};
+document.getElementById('next').onclick=function(){show(idx+1);};
+addEventListener('keydown',function(e){
+  if(e.target.isContentEditable) return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key==='PageDown'||e.key===' '){e.preventDefault();show(idx+1);}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();show(idx-1);}
+  if(e.key==='e'||e.key==='E'){toggleEdit();}
+});
+
+/* === 触屏滑动 === */
+var tx=0;
+addEventListener('touchstart',function(e){tx=e.touches[0].clientX;},{passive:true});
+addEventListener('touchend',function(e){var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>60)show(idx+(dx<0?1:-1));},{passive:true});
+
+/* === 行内编辑：按 E 进入编辑模式，Ctrl+S 保存到本地 === */
+var editing=false;
+function toggleEdit(){
+  editing=!editing;
+  document.body.classList.toggle('editing',editing);
+  document.querySelectorAll('[data-edit]').forEach(function(el){el.contentEditable=editing;});
+}
+addEventListener('keydown',function(e){
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){
+    e.preventDefault();
+    var data={};
+    document.querySelectorAll('[data-edit]').forEach(function(el,i){data[i]=el.innerHTML;});
+    localStorage.setItem('portfolio-edits-v2',JSON.stringify(data));
+    var h=document.querySelector('.edit-hint');h.textContent='✓ 已保存';setTimeout(function(){h.textContent='按 E 编辑文字 · Ctrl+S 保存';},1500);
+  }
+});
+(function(){try{var d=JSON.parse(localStorage.getItem('portfolio-edits-v2')||'null');if(d){document.querySelectorAll('[data-edit]').forEach(function(el,i){if(d[i])el.innerHTML=d[i];});}}catch(e){}})();
+</script>
+</body>
+</html>
